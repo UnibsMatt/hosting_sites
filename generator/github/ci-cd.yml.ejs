@@ -1,0 +1,76 @@
+name: CI/CD
+
+# Required repository secrets/variables (none are hardcoded here):
+#   REGISTRY        - container registry, e.g. ghcr.io/your-org
+#   BASE_DOMAIN     - wildcard domain the cluster's Cloudflare Tunnel serves, e.g. bligny44.site
+#   KUBE_CONFIG     - base64-encoded kubeconfig with access to the target cluster
+#   REGISTRY_USER   - registry username
+#   REGISTRY_TOKEN  - registry password/token
+
+on:
+  push:
+    branches: [main]
+
+env:
+  IMAGE_NAME: <%= imageName %>
+  IMAGE_TAG: ${{ github.sha }}
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Type check
+        run: pnpm typecheck
+
+      - name: Build
+        run: pnpm build
+
+      - name: Log in to registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ vars.REGISTRY }}
+          username: ${{ secrets.REGISTRY_USER }}
+          password: ${{ secrets.REGISTRY_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ vars.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ env.IMAGE_TAG }}
+            ${{ vars.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
+
+      - name: Render and apply manifests
+        env:
+          REGISTRY: ${{ vars.REGISTRY }}
+          BASE_DOMAIN: ${{ vars.BASE_DOMAIN }}
+        run: |
+          for f in deployment/*.yaml; do
+            envsubst < "$f" | kubectl apply -f -
+          done

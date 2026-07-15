@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+out/
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store
+Thumbs.db
+npm-debug.log*
+pnpm-debug.log*
+.claude/
+# Generated customer projects each get their own git repo (see docs) —
+# do not track their build artifacts from the generator repo.
+customers/*/node_modules/
+customers/*/.next/
+customers/*/dist/

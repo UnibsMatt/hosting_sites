@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+# Multi-stage build for <%= businessName %> — keeps the final image to just
+# the Next.js standalone server output, not the full node_modules tree.
+
+FROM node:22-alpine AS deps
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml ./
+RUN pnpm install --frozen-lockfile
+
+FROM node:22-alpine AS builder
+WORKDIR /app
+RUN corepack enable
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN pnpm build
+
+FROM node:22-alpine AS runner
+WORKDIR /app
+ENV NODE_ENV=production
+RUN addgroup --system --gid 1001 nodejs \
+  && adduser --system --uid 1001 nextjs
+
+COPY --from=builder /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+
+USER nextjs
+EXPOSE <%= containerPort %>
+ENV PORT=<%= containerPort %>
+ENV HOSTNAME=0.0.0.0
+
+# Next.js reads X-Forwarded-Host / X-Forwarded-Proto from the upstream
+# NGINX Ingress automatically — no extra config needed here as long as
+# the ingress sets them (see deployment/ingress.yaml).
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
+  CMD node -e "fetch('http://localhost:<%= containerPort %>/api/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+
+CMD ["node", "server.js"]

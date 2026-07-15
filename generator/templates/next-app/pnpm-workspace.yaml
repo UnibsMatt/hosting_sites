@@ -1,0 +1,6 @@
+# Not a multi-package workspace — pnpm just uses this file's `allowBuilds`
+# to pre-approve native postinstall scripts needed by Next.js/Tailwind,
+# so a fresh `pnpm install` doesn't stop for interactive approval.
+allowBuilds:
+  sharp: true
+  unrs-resolver: true

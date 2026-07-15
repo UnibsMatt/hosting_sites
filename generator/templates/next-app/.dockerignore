@@ -1,0 +1,9 @@
+node_modules
+.next
+.git
+.github
+deployment
+*.md
+.env
+.env.local
+npm-debug.log*

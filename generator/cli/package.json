@@ -1,0 +1,30 @@
+{
+  "name": "@generator/cli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Interactive CLI that scaffolds a standalone Next.js business website into customers/<slug>.",
+  "type": "module",
+  "bin": {
+    "create-business": "./dist/index.js"
+  },
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint src --max-warnings 0"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.7.0",
+    "ejs": "^6.0.1",
+    "picocolors": "^1.1.1",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/ejs": "^3.1.5",
+    "@types/node": "^26.1.1",
+    "eslint": "^10.7.0",
+    "tsx": "^4.23.1",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.64.0"
+  }
+}

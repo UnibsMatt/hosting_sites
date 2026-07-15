@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: <%= slug %>-config
+  labels:
+    app: <%= slug %>
+data:
+  NODE_ENV: "production"
+  PORT: "<%= containerPort %>"
+  HOSTNAME: "0.0.0.0"

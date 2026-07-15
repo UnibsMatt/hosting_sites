@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: <%= slug %>
+  labels:
+    app: <%= slug %>
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: <%= slug %>
+  template:
+    metadata:
+      labels:
+        app: <%= slug %>
+    spec:
+      containers:
+        - name: <%= slug %>
+          # ${REGISTRY} / ${IMAGE_NAME} / ${IMAGE_TAG} are substituted by
+          # .github/workflows/ci-cd.yml at deploy time — never hardcoded.
+          image: <%= imageRef %>
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: <%= containerPort %>
+          envFrom:
+            - configMapRef:
+                name: <%= slug %>-config
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"

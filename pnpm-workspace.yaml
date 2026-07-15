@@ -1,0 +1,8 @@
+packages:
+  - "generator/cli"
+  # NOTE: `customers/*` are intentionally NOT part of this workspace.
+  # Every generated project is a fully standalone app with its own
+  # package.json and lockfile — it must never resolve dependencies from,
+  # or be coupled to, the generator's workspace.
+allowBuilds:
+  esbuild: true

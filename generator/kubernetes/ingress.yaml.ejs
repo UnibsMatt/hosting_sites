@@ -1,0 +1,27 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: <%= slug %>
+  labels:
+    app: <%= slug %>
+  annotations:
+    # TLS terminates at the Cloudflare Tunnel edge; traffic arrives at this
+    # ingress as plain HTTP with X-Forwarded-Host/X-Forwarded-Proto already
+    # set by the NGINX Ingress Controller, which Next.js reads automatically.
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+spec:
+  ingressClassName: nginx
+  rules:
+    # ${BASE_DOMAIN} is substituted by .github/workflows/ci-cd.yml at deploy
+    # time. Assumes wildcard DNS for the base domain already exists and
+    # routes through the Cloudflare Tunnel to this cluster's ingress.
+    - host: "<%= hostPlaceholder %>"
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: <%= slug %>
+                port:
+                  number: 80
